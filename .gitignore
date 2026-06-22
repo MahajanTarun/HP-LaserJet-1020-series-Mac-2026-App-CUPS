@@ -1,0 +1,18 @@
+.DS_Store
+
+# SwiftPM / local build output
+.build/
+HP1020PrinterApp/.build/
+
+# Generated macOS app bundle
+HP1020 Printer.app/
+dist/
+
+# Generated icons
+HP1020PrinterApp/Resources/AppIcon.icns
+HP1020PrinterApp/Resources/AppIcon.iconset/
+
+# Xcode user state if opened manually
+xcuserdata/
+*.xcuserstate
+DerivedData/

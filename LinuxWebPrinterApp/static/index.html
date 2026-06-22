@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HP1020 Linux Web Printer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="overlay" class="overlay hidden">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <div id="overlayText">Working...</div>
+    </div>
+  </div>
+
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⌁</div>
+        <div>
+          <h1>HP1020 Printer</h1>
+          <p>Linux CUPS Web UI</p>
+        </div>
+      </div>
+
+      <button id="refreshBtn" class="button subtle">Refresh</button>
+      <div id="printerList" class="printer-list"></div>
+    </aside>
+
+    <section class="content">
+      <header class="toolbar">
+        <div>
+          <h2 id="printerTitle">Select a printer</h2>
+          <p id="printerStatus">CUPS status will appear here.</p>
+        </div>
+        <span id="statusBadge" class="badge muted">Unknown</span>
+      </header>
+
+      <div class="grid">
+        <section class="panel">
+          <h3>Actions</h3>
+          <div class="action-row">
+            <button id="pauseQueueBtn" class="button">Pause Queue</button>
+            <button id="resumeQueueBtn" class="button">Resume Queue</button>
+          </div>
+          <label class="switch-row">
+            <span>
+              <strong>Share on Local Network</strong>
+              <small>Uses CUPS printer sharing for LAN devices.</small>
+            </span>
+            <input id="shareToggle" type="checkbox">
+          </label>
+          <div id="shareUrls" class="url-list"></div>
+        </section>
+
+        <section class="panel">
+          <h3>Print Settings</h3>
+          <div class="settings">
+            <label>Copies <input id="copies" type="number" min="1" max="99" value="1"></label>
+            <label>Pages <input id="pageRange" type="text" placeholder="All, or 1-3,5"></label>
+            <label>Orientation
+              <select id="orientation">
+                <option value="auto">Auto</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </label>
+            <label class="check"><input id="fitToPage" type="checkbox"> Scale to fit</label>
+            <label class="check"><input id="collate" type="checkbox"> Collate copies</label>
+          </div>
+        </section>
+
+        <section class="panel upload-panel">
+          <div class="panel-head">
+            <h3>Files to Print</h3>
+            <button id="printBtn" class="button primary">Print Selected</button>
+          </div>
+          <label id="dropZone" class="drop-zone">
+            <input id="fileInput" type="file" multiple>
+            <strong>Drop files here</strong>
+            <span>or click to choose documents</span>
+          </label>
+          <div id="uploadList" class="list"></div>
+        </section>
+
+        <section class="panel jobs-panel">
+          <div class="panel-head">
+            <h3>Job Queue</h3>
+            <button id="refreshJobsBtn" class="button subtle">Refresh Jobs</button>
+          </div>
+          <div id="jobList" class="list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="versionLabel">v0.1.0</span>
+    <span>A product by <a href="https://www.eminentailabs.com/" target="_blank" rel="noreferrer">Eminent AI Labs</a> - INDIA</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
