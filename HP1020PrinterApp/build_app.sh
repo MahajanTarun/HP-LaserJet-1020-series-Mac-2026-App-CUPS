@@ -28,6 +28,12 @@ fi
 /usr/bin/printf "APPL????" > "$APP_DIR/Contents/PkgInfo"
 /bin/cp "Resources/AppIcon.icns" "$APP_DIR/Contents/Resources/"
 /bin/cp "Resources/Drivers/HP LaserJet 1022.gz" "$APP_DIR/Contents/Resources/Drivers/"
+/bin/cp "$WORKSPACE_DIR/rasterToHPZJS" "$APP_DIR/Contents/Resources/Drivers/"
+/bin/cp "$WORKSPACE_DIR/commandToHPZJS" "$APP_DIR/Contents/Resources/Drivers/"
+/bin/cp "$WORKSPACE_DIR/hp1020.acl" "$APP_DIR/Contents/Resources/Drivers/"
+/bin/chmod 755 \
+  "$APP_DIR/Contents/Resources/Drivers/rasterToHPZJS" \
+  "$APP_DIR/Contents/Resources/Drivers/commandToHPZJS"
 /usr/bin/xattr -cr "$APP_DIR"
 /usr/bin/codesign --force --deep --sign - "$APP_DIR" >/dev/null
 

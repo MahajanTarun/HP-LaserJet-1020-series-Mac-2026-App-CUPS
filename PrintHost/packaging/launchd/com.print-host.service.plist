@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.print-host.service</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/print-host/.venv/bin/print-host</string>
+    <string>--config</string>
+    <string>/usr/local/etc/print-host/config.toml</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/usr/local/print-host</string>
+
+  <!-- Replaced by install.sh with a dedicated non-admin account. -->
+  <key>UserName</key>
+  <string>__PRINT_HOST_USER__</string>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <key>ProcessType</key>
+  <string>Interactive</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>/usr/local/var/print-host/log/print-host.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/usr/local/var/print-host/log/print-host.err.log</string>
+</dict>
+</plist>

@@ -8,6 +8,106 @@ It works by extracting only the 4 files that actually matter from Apple's HP Pri
 
 Tested and working on: **macOS 26 Tahoe**.
 
+## Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `HP LaserJet 1022.gz`, `rasterToHPZJS`, `commandToHPZJS`, `hp1020.acl` | The patched macOS driver files documented below. |
+| `HP1020PrinterApp/` | Native macOS management app for the printer. |
+| `LinuxWebPrinterApp/` | Earlier reference web app; kept for comparison. |
+| `PrintHost/` | Local paid LAN printing service (customer, display, operator, mock payment, CUPS release). |
+| `Requirement.md` | Product requirements. |
+| `Implementation.md` | Original architecture and delivery plan. |
+| `PrintHost/IMPLEMENTATION.md` | As-built implementation record for `PrintHost`. |
+
+## Paid LAN printing service (PrintHost)
+
+`PrintHost/` turns a USB CUPS printer into a local paid-printing appliance.
+Customers connect to the existing Wi-Fi, open the host's LAN URL or scan the display QR,
+upload a PDF or image, choose settings, pay through a short-lived mock payment
+flow, and collect the printout. The printer is driven only by CUPS, and only
+after a verified payment event.
+
+> **Payment status:** mock payments only. The test page is labelled **TEST
+> PAYMENT ONLY**, no money is collected, and the Cashfree adapter is a disabled
+> stub. Do not expose the service to the internet or enable real collection
+> without a separate security/payment review.
+
+Quick start on the printer host:
+
+```bash
+cd PrintHost
+./scripts/setup.sh     # virtual environment, dependencies, local .env
+./scripts/start.sh     # background start, waits for health
+./scripts/status.sh    # pid, health, capability/payment mode, URLs
+./scripts/stop.sh      # graceful stop
+```
+
+Then open:
+
+- `http://<host-ip>:8090/` (or `http://127.0.0.1:8090/`) — kiosk home on the printer-attached tablet; QR and
+  status only, no upload or session controls. When Tailscale Funnel is active, it automatically shows the single clean public QR.
+- `http://<host-ip>:8090/kiosk_prod` — alias for the primary kiosk display.
+- `http://<host-ip>:8090/backup` — backup kiosk display, explicitly showing the local Wi-Fi dual-QR view.
+- `http://<host-ip>:8090/start` — customer workflow on a phone on the same Wi-Fi (the kiosk QR
+  opens this with autostart).
+- `http://<host-ip>:8090/operator` — password-protected operator page.
+
+### Dynamic Network & Tailscale Funnel
+- **Dynamic LAN Discovery**: The host automatically binds to `0.0.0.0` and detects its active outbound Wi-Fi/LAN IP dynamically (`detect_lan_ip()`). If DHCP leases change or the host switches Wi-Fi networks, the service adapts automatically without manual reconfiguration.
+- **Embedded Tailscale Funnel (4G/5G Remote Walk-up)**: With `PRINT_HOST_TS_AUTHKEY` in `.env`, the service embeds a zero-install `tsnet` runner. Walk-up customers can scan the single public QR code (`https://<node-name>.<tailnet>.ts.net`) and complete the print flow over cellular 4G/5G mobile data without needing venue Wi-Fi credentials. All payment links, session tokens, and callbacks automatically route over the public domain. If Tailscale is unavailable, the kiosk display automatically falls back to the local Wi-Fi LAN QR.
+
+To let walk-up customers join the venue Wi-Fi from the kiosk, configure the join
+QR once (the network must already exist; the app does not create an AP):
+
+```bash
+cd PrintHost
+./scripts/wifi-share.sh --restart
+```
+
+The kiosk then shows a second QR that joins the venue network. The SSID and
+password are encoded in the QR only and are never displayed as text or returned
+by the API. Use a dedicated guest SSID and rotate its password; router
+isolation/ACLs remain the venue's responsibility.
+
+On the kiosk device, `./scripts/kiosk.sh` opens the home page full-screen in a
+landscape window; use `--size 800x1280` to check portrait. The display is
+landscape-first but adapts to either orientation.
+
+Development operator access:
+
+| | |
+| --- | --- |
+| URL | `http://<host-ip>:8090/operator` (or `http://localhost:8090/operator`) |
+| Username | `admin` |
+| Password | `SpotAdmin-2026!` |
+
+This is a local development account only. Rotate it before deployment using the
+`--reset-password` command documented in `PrintHost/README.md`.
+
+PrintSpot also includes:
+
+- a kiosk **Printer ready/unavailable** indicator and a full-screen
+  **Printer Unaccessible** overlay that blocks new sessions when CUPS reports an
+  offline, disabled, jammed, cover-open, empty-paper, or empty-toner condition;
+- settings-aware PDF/image page preview before payment, with page range, paper,
+  orientation, colour, fit/actual size, printable-margin outline, clipping
+  warning, and duplex sheet order;
+- a venue Wi-Fi join QR that shows only the QR (no SSID or password text), so
+  walk-up customers can connect without typing the password;
+- structured customer error/refund notices for failed, expired, late, held, or
+  interrupted sessions, with a full-refund-in-24-hours message;
+- a connection-loss banner that retries automatically and warns against paying
+  twice;
+- operator paper/cartridge tracking: sheets added, used, remaining, pages
+  printed, refill estimates, manual cartridge state, and CUPS fault reasons.
+
+The development config uses mock CUPS and mock payments. For a real queue, see
+`PrintHost/README.md`, `PrintHost/IMPLEMENTATION.md`, and the hardware checklist
+in `PrintHost/RELEASE_CHECKLIST.md`. Start/stop scripts, production service
+units, guest-network templates, and failure procedures are documented in
+`PrintHost/README.md` and `PrintHost/RUNBOOK.md`.
+
 ---
 
 ## Why does this exist?

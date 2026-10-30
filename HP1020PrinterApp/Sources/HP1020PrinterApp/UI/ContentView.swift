@@ -7,40 +7,16 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            NavigationSplitView {
-                List(selection: $manager.selectedPrinterID) {
-                    Section("Available Printers") {
-                        ForEach(manager.printers) { printer in
-                            PrinterRow(printer: printer)
-                                .tag(printer.id)
-                        }
-                    }
-                }
-                .listStyle(.sidebar)
-                .navigationTitle("Printers")
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button {
-                            manager.refresh()
-                        } label: {
-                            Image(systemName: "arrow.clockwise")
-                        }
-                        .help("Refresh printers")
-                    }
-                }
-            } detail: {
-                ZStack {
-                    VisualEffectView(material: .windowBackground, blendingMode: .behindWindow)
-                        .ignoresSafeArea()
+            ZStack {
+                VisualEffectView(material: .windowBackground, blendingMode: .behindWindow)
+                    .ignoresSafeArea()
 
-                    if let printer = manager.selectedPrinter {
-                        PrinterDetail(printer: printer, isImporterPresented: $isImporterPresented)
-                    } else {
-                        EmptyPrinterView()
-                    }
+                if let printer = manager.selectedPrinter {
+                    PrintWorkspace(printer: printer, isImporterPresented: $isImporterPresented)
+                } else {
+                    EmptyPrinterView()
                 }
             }
-            .navigationSplitViewStyle(.balanced)
 
             if let message = manager.processingOverlayMessage {
                 ProcessingOverlay(message: message)
@@ -49,15 +25,14 @@ struct ContentView: View {
             }
         }
         .animation(.easeOut(duration: 0.16), value: manager.processingOverlayMessage)
-        .frame(minWidth: 920, minHeight: 620)
+        .frame(minWidth: 980, minHeight: 680)
         .fileImporter(isPresented: $isImporterPresented, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
             if case let .success(urls) = result {
                 manager.printFiles(urls)
             }
         }
-        .sheet(isPresented: $manager.isPrintSettingsPresented) {
-            PrintSettingsSheet()
-                .environmentObject(manager)
+        .onOpenURL { url in
+            manager.addFilesToQueue([url])
         }
         .task {
             await manager.loadNetworkIdentity()

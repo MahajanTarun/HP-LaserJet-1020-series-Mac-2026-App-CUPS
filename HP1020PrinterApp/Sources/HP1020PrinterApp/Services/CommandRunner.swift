@@ -58,6 +58,7 @@ enum CommandRunner {
         return text.contains("not authorized")
             || text.contains("unauthorized")
             || text.contains("permission denied")
+            || text.contains("operation not permitted")
             || text.contains("administrator")
             || text.contains("forbidden")
             || text.contains("client-error-forbidden")

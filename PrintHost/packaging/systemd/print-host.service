@@ -1,0 +1,47 @@
+[Unit]
+Description=Print Host local paid printing service
+Documentation=file:/opt/print-host/README.md
+After=network-online.target cups.service
+Wants=network-online.target
+# Allow the service to start even when CUPS is temporarily down; /healthz
+# reports the degraded state and paid sessions stay queued.
+
+[Service]
+Type=simple
+User=printhost
+Group=printhost
+WorkingDirectory=/opt/print-host
+Environment="PRINT_HOST_CONFIG=/etc/print-host/config.toml"
+# Optional file for PRINT_HOST_TOKEN_SECRET and, later, payment credentials.
+# It must be root:printhost 0640 or stricter. Never commit it.
+EnvironmentFile=-/etc/print-host/print-host.env
+ExecStart=/opt/print-host/.venv/bin/print-host --config /etc/print-host/config.toml
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=20s
+KillSignal=SIGTERM
+UMask=0077
+
+# Least privilege. The spool and database are the only writable paths.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+ReadWritePaths=/var/lib/print-host
+
+[Install]
+WantedBy=multi-user.target

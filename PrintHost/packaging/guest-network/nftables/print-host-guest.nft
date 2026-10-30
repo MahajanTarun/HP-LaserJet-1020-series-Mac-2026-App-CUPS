@@ -1,0 +1,65 @@
+#!/usr/sbin/nft -f
+#
+# Print Host guest-network policy (Linux router / OpenWrt example).
+#
+# Topology:
+#   guest clients -> br-guest
+#   venue LAN      -> br-lan
+#   Print Host     -> 10.42.0.10, TCP 8090
+#   CUPS/IPP       -> TCP 631 (never allowed from guest)
+#
+# CHANGE THESE VALUES before applying:
+#   br-guest, br-lan, wan, 10.42.0.10, 10.42.0.1
+#
+# Apply:
+#   sudo nft -c -f print-host-guest.nft
+#   sudo nft -f print-host-guest.nft
+
+table inet print_host_guest {
+    set guest_clients {
+        type ipv4_addr
+        flags interval
+        # Populate from your DHCP range; this is only used by optional logging
+        # / accounting rules and is not required for the default policy.
+        elements = { 10.42.0.0/24 }
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy accept;
+
+        # Guest DHCP/DNS goes to the router, not the Print Host.
+        iifname "br-guest" oifname "br-guest" counter drop
+
+        # The only internal service guests may reach.
+        iifname "br-guest" oifname "br-lan" ip daddr 10.42.0.10 tcp dport 8090 \
+            ct state new,established counter accept
+
+        # Return traffic from the Print Host to its guest clients.
+        iifname "br-lan" oifname "br-guest" ip saddr 10.42.0.10 tcp sport 8090 \
+            ct state established,related counter accept
+
+        # Never expose CUPS/IPP or any other internal service.
+        iifname "br-guest" oifname "br-lan" tcp dport 631 counter drop
+        iifname "br-guest" oifname "br-lan" counter drop
+
+        # Optional: allow controlled internet access for an online payment
+        # provider. Remove this if the guest network is fully offline.
+        iifname "br-guest" oifname "wan" counter accept
+        iifname "wan" oifname "br-guest" ct state established,related counter accept
+
+        # Guests are isolated from each other and from other internal zones.
+        iifname "br-guest" counter drop
+    }
+
+    chain input {
+        type filter hook input priority filter; policy accept;
+
+        # DHCP and DNS to the gateway only.
+        iifname "br-guest" udp dport 67 counter accept
+        iifname "br-guest" udp dport 53 counter accept
+        iifname "br-guest" tcp dport 53 counter accept
+
+        # Guests must not reach router administration, SSH, CUPS, or operator UI.
+        iifname "br-guest" counter drop
+    }
+}

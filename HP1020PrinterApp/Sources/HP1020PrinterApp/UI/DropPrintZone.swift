@@ -18,9 +18,9 @@ struct DropPrintZone: View {
             .frame(width: 54, height: 54)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Add Documents to Queue")
+                Text("Add Documents")
                     .font(.headline)
-                Text("Drop files here, or choose multiple files from Finder.")
+                Text("Drop PDF, image, or text files here, or choose files from Finder.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

@@ -1,0 +1,117 @@
+# Print Host example configuration.
+#
+# Copy to /etc/print-host/config.toml (Linux) or
+# /usr/local/etc/print-host/config.toml (macOS), then edit paths, queues,
+# prices, and the public base URL.
+#
+# Secrets never belong in this file. Use environment variables or a
+# service-manager secret file for PRINT_HOST_TOKEN_SECRET and production
+# payment credentials.
+#
+# PAYMENT SAFETY: this example uses the local mock provider. It is visibly
+# labelled "TEST PAYMENT ONLY" and collects no money. The Cashfree adapter is
+# a disabled stub until a separate production integration is authorized.
+
+[server]
+# Bind to the LAN address (or 0.0.0.0) only after the host firewall, CUPS
+# policy, and payment mode have been reviewed.
+bind_host = "0.0.0.0"
+port = 8090
+public_base_url = "http://printer-host.local:8090"
+# Existing venue Wi-Fi that walk-up customers should join. The kiosk renders a
+# join QR only; the SSID and password are encoded in the QR and never displayed
+# as text. Configure interactively with ./scripts/wifi-share.sh, which writes
+# PRINT_HOST_WIFI_* into the environment file. wifi_security is "wpa" (password
+# required), "open" (passwordless), or "unknown" (no QR until configured).
+# wifi_ssid = "Venue-Guest"
+# wifi_security = "wpa"
+# wifi_share = true
+#
+# Deferred: a separately hosted guest access point (the app never creates an AP).
+# hotspot_security = "wpa"
+# hotspot_ssid = "PrintHost-Venue"
+# hotspot_url = "http://10.42.0.1:8090"
+# Optional management/admin source networks. When non-empty, /operator and its
+# APIs reject all other source IPs. Include loopback if admin on the host itself
+# should work. Customer routes are unaffected. No X-Forwarded-For is trusted.
+trusted_lan_cidrs = ["127.0.0.1/32", "::1/128", "192.168.1.0/24"]
+dev_mode = false
+
+[storage]
+# Absolute paths. Keep the spool on the same host and outside backups.
+database_path = "/var/lib/print-host/print-host.db"
+spool_path = "/var/lib/print-host/spool"
+backup_path = "/var/lib/print-host/backups"
+max_spool_age_seconds = 900
+min_free_spool_bytes = 536870912
+
+[limits]
+max_files_per_session = 10
+max_file_bytes = 20971520
+max_total_bytes = 52428800
+max_pages_per_session = 100
+max_copies = 25
+
+[printing]
+eligible_queues = ["HP_LaserJet_1020"]
+default_queue = "HP_LaserJet_1020"
+command_timeout_seconds = 20
+status_refresh_seconds = 3
+# Unprintable border used by the browser preview. 4.2 mm matches the HP 1020
+# PPD ImageableArea; adjust if the queue's PPD reports a different inset.
+unprintable_margin_mm = 4.2
+mock_cups = false
+max_release_attempts = 3
+max_release_concurrency = 1
+
+[supplies]
+low_sheets_threshold = 25
+refill_reminder_sheets = 75
+
+[capabilities]
+enhanced_min_memory_mb = 2048
+enhanced_min_free_disk_mb = 1024
+enhanced_conversion_timeout_seconds = 45
+lean_min_memory_mb = 512
+lean_min_free_disk_mb = 256
+degraded_min_free_disk_mb = 256
+lean_max_image_bytes = 10485760
+refresh_seconds = 10
+soffice_path = ""
+
+[pricing]
+currency = "INR"
+# Prices are integer minor units. 500 = INR 5.00 per black-and-white page.
+per_page_bw_minor = 500
+per_page_color_minor = 1500
+service_fee_minor = 0
+tax_basis_points = 0
+rounding_minor = 1
+
+[payment]
+provider = "mock"
+payment_deadline_seconds = 60
+currency = "INR"
+mock_auto_resolve_seconds = 0
+
+[session]
+ttl_seconds = 1800
+kiosk_handoff_seconds = 180
+quote_ttl_seconds = 900
+
+[security]
+operator_auth_mode = "local-password"
+session_token_bytes = 32
+cookie_secure = false
+session_create_per_minute = 30
+upload_per_minute = 60
+payment_per_minute = 30
+
+[workers]
+enabled = true
+expiry_interval_seconds = 1.0
+release_interval_seconds = 1.0
+status_interval_seconds = 3.0
+cleanup_interval_seconds = 60.0
+health_interval_seconds = 10.0
+lease_seconds = 15

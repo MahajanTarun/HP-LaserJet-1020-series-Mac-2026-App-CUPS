@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="screen-orientation" content="landscape">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <title>PrintSpot · Scan to print</title>
+  <link rel="stylesheet" href="/static/styles.css?v=0.4.3">
+  <script src="/static/common.js?v=0.4.3" defer></script>
+  <script src="/static/screen.js?v=0.4.3" defer></script>
+</head>
+<body class="screen-body">
+  <a class="skip-link" href="#screen-main">Skip to content</a>
+  <header class="site-header screen-header">
+    <a class="brand" href="/" aria-label="PrintSpot kiosk home">
+      <img src="/static/logo.png" class="brand-mark" alt="PrintSpot logo" aria-hidden="true">
+      <span class="brand-title">Print<span class="brand-highlight">Spot</span></span>
+    </a>
+    <span class="header-spacer"></span>
+    <span class="test-badge" id="screen-test-badge" hidden>Test payment only</span>
+    <span class="status-pill" id="screen-printer-pill" data-tone="warn">Checking printer</span>
+    <span class="status-pill" id="screen-live-pill" data-tone="ok">Live</span>
+  </header>
+
+  <main id="screen-main" class="screen-shell" tabindex="-1">
+    <div class="screen-grid">
+      <section class="format-card connection-card screen-connect" aria-labelledby="screen-connect-title">
+        <p class="eyebrow">Self-service printing</p>
+        <h1 id="screen-connect-title">Scan with your phone to print</h1>
+        <p class="screen-lead" id="screen-connect-lead">Connect your phone to this Wi-Fi, then scan. No app or account needed.</p>
+
+        <div class="connection-option screen-primary-option">
+          <div class="connection-grid screen-connect-grid">
+            <div class="qr-frame connection-qr screen-qr">
+              <img id="screen-lan-qr" alt="QR code that opens PrintSpot on your phone" width="260" height="260" hidden>
+            </div>
+            <div class="connection-meta screen-connect-meta">
+              <span class="chip chip-accent" id="screen-primary-chip">Scan to start</span>
+              <p class="host-url" id="screen-lan-url">—</p>
+              <p class="muted tiny" id="screen-lan-note">Use this QR on a phone connected to the same Wi-Fi network.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="connection-divider" id="screen-wifi-divider" hidden><span>no Wi-Fi yet?</span></div>
+
+        <div class="connection-option" id="screen-wifi-option" hidden>
+          <div class="connection-grid hotspot-grid screen-wifi-grid">
+            <div class="qr-frame connection-qr screen-qr-small">
+              <img id="screen-wifi-qr" alt="QR code that joins this venue's Wi-Fi network" width="170" height="170" hidden>
+            </div>
+            <div class="connection-meta">
+              <span class="chip warn">Need Wi-Fi?</span>
+              <p class="strong small">Scan to join the Wi-Fi</p>
+              <p class="muted tiny">No password typing. Then scan the code above to start printing.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="panel screen-activity" aria-live="polite" aria-labelledby="screen-activity-title">
+        <div id="screen-idle" class="screen-idle">
+          <p class="eyebrow">Ready for the next customer</p>
+          <h2 id="screen-activity-title">Waiting for a phone</h2>
+          <p class="muted">The current session and queue will appear here. Upload, settings, and payment stay on the customer's phone.</p>
+          <p class="screen-printer-line">Printer: <strong id="screen-printer">Local printer</strong></p>
+          <ol class="screen-steps" aria-label="How it works">
+            <li><span aria-hidden="true">1</span><div><strong>Scan</strong><small>Open PrintSpot on your phone.</small></div></li>
+            <li><span aria-hidden="true">2</span><div><strong>Choose</strong><small>Upload and set up the print.</small></div></li>
+            <li><span aria-hidden="true">3</span><div><strong>Pay</strong><small>Pay for the print on your phone.</small></div></li>
+            <li><span aria-hidden="true">4</span><div><strong>Collect</strong><small>Watch the screen here.</small></div></li>
+          </ol>
+        </div>
+
+        <div id="screen-session" hidden>
+          <div class="row-between">
+            <div>
+              <p class="eyebrow">Current activity</p>
+              <h2 id="screen-session-code">—</h2>
+            </div>
+            <span class="status-pill" id="screen-session-state">—</span>
+          </div>
+          <p class="big-state" id="screen-session-title">Working</p>
+          <p class="muted" id="screen-session-message">Follow the steps on your phone.</p>
+
+          <div class="screen-preview">
+            <div class="preview-sheet" aria-hidden="true">
+              <strong id="screen-page-count">—</strong>
+              <small>pages</small>
+            </div>
+            <dl class="summary-grid screen-summary">
+              <div><dt>Documents</dt><dd id="screen-doc-count">—</dd></div>
+              <div><dt>Copies</dt><dd id="screen-copies">—</dd></div>
+              <div><dt>Paper</dt><dd id="screen-media">—</dd></div>
+              <div><dt>Amount</dt><dd id="screen-amount">—</dd></div>
+            </dl>
+          </div>
+
+          <div id="screen-timer-block" hidden>
+            <div class="countdown-label">Payment time remaining</div>
+            <div class="countdown" id="screen-countdown" aria-live="polite">—</div>
+          </div>
+
+          <div class="progress-track" style="margin-top:0.9rem">
+            <div class="progress-fill" id="screen-progress" style="width:0%"></div>
+          </div>
+          <p class="muted small" id="screen-progress-label">Waiting for updates…</p>
+        </div>
+
+        <div id="screen-final" hidden>
+          <p class="eyebrow">Session finished</p>
+          <div class="doc-badge" id="screen-final-icon" style="width:3.2rem;height:3.2rem;font-size:1.35rem">✓</div>
+          <h2 id="screen-final-title">Print complete</h2>
+          <p class="muted" id="screen-final-message">Collect your printout. The screen will return to the main page.</p>
+          <p class="strong" id="screen-final-code"></p>
+        </div>
+
+        <div id="screen-queue-block" hidden>
+          <div class="section-title" style="margin-top:1.1rem">
+            <h3>Up next</h3>
+            <span class="muted small" id="screen-queue-count">—</span>
+          </div>
+          <ul class="screen-queue" id="screen-queue"></ul>
+        </div>
+      </section>
+    </div>
+
+    <p class="screen-footer">Documents are never shown here. Upload and payment happen on the customer's phone. · Ask staff for help. <span id="screen-backup-wrapper" hidden>· <a href="/backup" class="discrete-link" style="color:inherit;text-decoration:underline">Backup display</a></span></p>
+  </main>
+
+  <div class="printer-overlay" id="printer-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="printer-overlay-title">
+    <div class="printer-overlay-card">
+      <div class="printer-overlay-icon" aria-hidden="true">!</div>
+      <p class="eyebrow">Printer status</p>
+      <h2 id="printer-overlay-title">Printer Unaccessible</h2>
+      <p class="printer-overlay-message" id="printer-overlay-message">The printer is not reachable right now.</p>
+      <p class="muted small">Printing is paused until staff make the printer available. Please ask staff for help.</p>
+    </div>
+  </div>
+  <footer class="app-fixed-footer">
+    <span>A product by <a href="https://www.eminentailabs.com/" target="_blank" rel="noopener noreferrer">Eminent AI Labs</a></span>
+  </footer>
+</body>
+</html>

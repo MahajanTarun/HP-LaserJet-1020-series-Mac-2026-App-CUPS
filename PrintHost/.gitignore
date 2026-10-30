@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+.DS_Store
+
+# Never commit runtime state, spool documents, or secrets.
+*.db
+*.db-wal
+*.db-shm
+.spool/
+spool/
+backups/
+.token_secret
+print-host.env
+.env
+var/
+bin/
+*.log
