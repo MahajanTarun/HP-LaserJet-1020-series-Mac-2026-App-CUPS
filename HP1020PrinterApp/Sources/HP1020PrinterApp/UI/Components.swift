@@ -1,147 +1,69 @@
 import SwiftUI
 
-struct SettingsSection<Content: View>: View {
-    var header: String?
-    @ViewBuilder var content: Content
+enum PrinterHealth {
+    case ready
+    case busy
+    case warning
+    case error
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let header {
-                Text(header)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .textCase(.uppercase)
-                    .padding(.horizontal, 2)
-            }
-
-            VStack(spacing: 0) {
-                content
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color(nsColor: .controlBackgroundColor).opacity(0.82))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(Color(nsColor: .separatorColor).opacity(0.55), lineWidth: 0.5)
-            )
+    init(_ printer: PrinterInfo?) {
+        guard let printer, !printer.needsSetup else {
+            self = .error
+            return
         }
+        if !printer.isConnected { self = .error }
+        else if !printer.isEnabled { self = .warning }
+        else if printer.isPrinting { self = .busy }
+        else { self = .ready }
     }
-}
 
-struct DetailRow: View {
-    let title: String
-    let value: String
-    var monospaced = false
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text(title)
-                .foregroundStyle(.secondary)
-                .frame(width: 94, alignment: .leading)
-
-            Text(value)
-                .font(monospaced ? .system(.callout, design: .monospaced) : .callout)
-                .textSelection(.enabled)
-                .lineLimit(3)
-
-            Spacer(minLength: 0)
+    var color: Color {
+        switch self {
+        case .ready: .green
+        case .busy: .blue
+        case .warning: .orange
+        case .error: .red
         }
-        .font(.callout)
-        .padding(.vertical, 5)
-    }
-}
-
-struct PrimaryActionButton: View {
-    let title: String
-    let systemImage: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
-    }
-}
-
-struct StatusBadge: View {
-    let isHealthy: Bool
-
-    var body: some View {
-        Label(isHealthy ? "Connected" : "Needs Attention", systemImage: "circle.fill")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(isHealthy ? .green : .red)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(
-                Capsule()
-                    .fill((isHealthy ? Color.green : Color.red).opacity(0.12))
-            )
     }
 }
 
 struct StatusDot: View {
-    let isHealthy: Bool
+    let health: PrinterHealth
 
     var body: some View {
         Circle()
-            .fill(isHealthy ? Color.green : Color.red)
+            .fill(health.color)
             .frame(width: 8, height: 8)
-            .shadow(color: (isHealthy ? Color.green : Color.red).opacity(0.28), radius: 2, y: 1)
-            .help(isHealthy ? "Connected and enabled" : "Needs attention")
+            .shadow(color: health.color.opacity(0.28), radius: 2, y: 1)
+            .accessibilityHidden(true)
     }
 }
 
-struct StatusBar: View {
-    @EnvironmentObject private var manager: PrinterManager
+/// Copies text to the clipboard and briefly shows a checkmark.
+struct CopyButton: View {
+    let text: String
+    @StateObject private var state = CopyState()
+
+    final class CopyState: ObservableObject {
+        @Published var didCopy = false
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                if manager.isBusy {
-                    ProgressView()
-                        .controlSize(.small)
-                } else {
-                    Image(systemName: "checkmark.circle")
-                        .foregroundStyle(.secondary)
-                }
-
-                Text(manager.message)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-
-                Spacer()
+        Button {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+            state.didCopy = true
+            Task {
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                state.didCopy = false
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 9)
-            .padding(.bottom, 6)
-
-            Divider()
-                .opacity(0.65)
-
-            HStack(spacing: 6) {
-                Text("HP1020 Printer \(AppInfo.versionLabel)")
-                    .foregroundStyle(.secondary)
-
-                Spacer()
-
-                Text("A product by")
-                    .foregroundStyle(.secondary)
-                Link("Eminent AI Labs", destination: AppInfo.eminentAILabsURL)
-                Text("- INDIA")
-                    .foregroundStyle(.secondary)
-            }
-            .font(.caption)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 6)
+        } label: {
+            Image(systemName: state.didCopy ? "checkmark" : "doc.on.doc")
+                .frame(width: 16)
         }
-        .background(VisualEffectView(material: .underWindowBackground, blendingMode: .withinWindow))
+        .buttonStyle(.borderless)
+        .help("Copy address")
+        .accessibilityLabel(state.didCopy ? "Copied" : "Copy address")
     }
 }
 

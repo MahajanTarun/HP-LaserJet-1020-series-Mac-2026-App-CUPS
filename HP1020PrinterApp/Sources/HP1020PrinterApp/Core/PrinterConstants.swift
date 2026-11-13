@@ -5,7 +5,7 @@ let managedPrinterDisplayName = "HP LaserJet 1020 Plus"
 let hp1020USBNeedle = "usb://Hewlett-Packard/HP%20LaserJet%201020"
 
 enum AppInfo {
-    static let fallbackVersion = "1.1.0"
+    static let fallbackVersion = "1.3.0"
     static let eminentAILabsURL = URL(string: "https://www.eminentailabs.com/")!
 
     static var versionLabel: String {

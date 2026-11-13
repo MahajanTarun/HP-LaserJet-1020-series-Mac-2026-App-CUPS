@@ -4,25 +4,30 @@ import UniformTypeIdentifiers
 struct DropPrintZone: View {
     @EnvironmentObject private var manager: PrinterManager
     @Binding var isImporterPresented: Bool
+    /// Shows a slimmer banner once documents have been added.
+    var isCompact: Bool
 
     var body: some View {
         HStack(spacing: 14) {
             ZStack {
                 Circle()
                     .fill(Color(nsColor: .controlAccentColor).opacity(0.14))
-                Image(systemName: "doc.badge.plus")
-                    .font(.system(size: 26, weight: .medium))
+                Image(systemName: manager.isDropTargeted ? "arrow.down.doc.fill" : "doc.badge.plus")
+                    .font(.system(size: isCompact ? 18 : 26, weight: .medium))
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Color.accentColor)
             }
-            .frame(width: 54, height: 54)
+            .frame(width: isCompact ? 36 : 54, height: isCompact ? 36 : 54)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Add Documents to Queue")
+                Text(manager.isDropTargeted ? "Release to add" : (isCompact ? "Drop more documents here" : "Add documents to print"))
                     .font(.headline)
-                Text("Drop files here, or choose multiple files from Finder.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                if !isCompact {
+                    Text("Drag files or folders anywhere in this window. PDF, images, text, Word, RTF and HTML are supported.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             Spacer()
@@ -30,11 +35,11 @@ struct DropPrintZone: View {
             Button {
                 isImporterPresented = true
             } label: {
-                Label("Add Files...", systemImage: "folder")
+                Label("Choose Files…", systemImage: "folder")
             }
-            .controlSize(.large)
+            .controlSize(isCompact ? .regular : .large)
         }
-        .padding(18)
+        .padding(isCompact ? 12 : 18)
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -42,34 +47,37 @@ struct DropPrintZone: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(manager.isDropTargeted ? Color.accentColor.opacity(0.75) : Color(nsColor: .separatorColor).opacity(0.65), style: StrokeStyle(lineWidth: 1, dash: manager.isDropTargeted ? [] : [6, 5]))
+                .strokeBorder(
+                    manager.isDropTargeted ? Color.accentColor.opacity(0.75) : Color(nsColor: .separatorColor).opacity(0.65),
+                    style: StrokeStyle(lineWidth: manager.isDropTargeted ? 2 : 1, dash: manager.isDropTargeted ? [] : [6, 5])
+                )
         )
-        .onDrop(of: [UTType.fileURL.identifier], isTargeted: $manager.isDropTargeted) { providers in
-            loadDroppedFiles(providers)
-            return true
-        }
+        .animation(.easeOut(duration: 0.15), value: manager.isDropTargeted)
     }
+}
 
-    private func loadDroppedFiles(_ providers: [NSItemProvider]) {
-        var urls: [URL] = []
+enum DroppedFileLoader {
+    /// Resolves dropped item providers to file URLs and delivers them on the main thread,
+    /// preserving the order in which they were dropped.
+    static func load(_ providers: [NSItemProvider], completion: @escaping ([URL]) -> Void) {
+        var results = [URL?](repeating: nil, count: providers.count)
+        let lock = NSLock()
         let group = DispatchGroup()
 
-        for provider in providers {
+        for (index, provider) in providers.enumerated() {
             group.enter()
-            provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
-                defer { group.leave() }
-                if let data = item as? Data,
-                   let string = String(data: data, encoding: .utf8),
-                   let url = URL(string: string) {
-                    urls.append(url)
-                } else if let url = item as? URL {
-                    urls.append(url)
+            _ = provider.loadObject(ofClass: URL.self) { url, _ in
+                if let url, url.isFileURL {
+                    lock.lock()
+                    results[index] = url
+                    lock.unlock()
                 }
+                group.leave()
             }
         }
 
         group.notify(queue: .main) {
-            manager.printFiles(urls)
+            completion(results.compactMap { $0 })
         }
     }
 }

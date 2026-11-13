@@ -10,4 +10,11 @@ struct PrinterInfo: Identifiable, Equatable {
     var isShared: Bool
     var deviceURI: String?
     var isManagedHP1020: Bool
+    /// True when no CUPS queue exists yet and the user must run Connect first.
+    var needsSetup = false
+    var isPrinting = false
+
+    var isReady: Bool {
+        isEnabled && isConnected && !needsSetup
+    }
 }

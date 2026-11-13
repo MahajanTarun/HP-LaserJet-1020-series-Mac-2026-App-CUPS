@@ -59,11 +59,20 @@ if ! command -v swift >/dev/null 2>&1; then
   exit 1
 fi
 
-if [[ ! -f "$APP_PROJECT_DIR/Resources/Drivers/HP LaserJet 1022.gz" ]]; then
-  echo "Missing bundled PPD: $APP_PROJECT_DIR/Resources/Drivers/HP LaserJet 1022.gz" >&2
-  echo "Make sure the driver assets are included in the repository checkout." >&2
-  exit 1
-fi
+DRIVER_ASSETS=(
+  "$APP_PROJECT_DIR/Resources/Drivers/HP LaserJet 1022.gz"
+  "$REPO_ROOT/rasterToHPZJS"
+  "$REPO_ROOT/commandToHPZJS"
+  "$REPO_ROOT/hp1020.acl"
+)
+
+for asset in "${DRIVER_ASSETS[@]}"; do
+  if [[ ! -f "$asset" ]]; then
+    echo "Missing driver asset: $asset" >&2
+    echo "Make sure all driver assets are included in the repository checkout." >&2
+    exit 1
+  fi
+done
 
 echo "Building $APP_NAME..."
 APP_PATH="$("$APP_PROJECT_DIR/build_app.sh")"

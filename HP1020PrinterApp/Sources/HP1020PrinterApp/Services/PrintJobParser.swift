@@ -20,6 +20,8 @@ func parsePrintJobs(_ output: String) -> [PrintJob] {
 
         if lower.hasPrefix("status:") {
             jobs[index].state = value(afterColonIn: trimmed)
+        } else if lower.hasPrefix("alerts:") {
+            jobs[index].alerts = value(afterColonIn: trimmed)
         } else if lower.hasPrefix("job-sheets:") {
             continue
         } else if lower.contains("held") || lower.contains("paused") {
