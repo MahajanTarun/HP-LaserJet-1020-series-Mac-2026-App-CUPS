@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#fbfaf6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <title>PrintSpot · Print from your phone</title>
+  <link rel="stylesheet" href="/static/styles.css?v=0.4.3">
+  <script src="/static/common.js?v=0.4.3" defer></script>
+  <script src="/static/vendor/pdfjs/pdf.min.js?v=0.4.3" defer></script>
+  <script src="/static/vendor/pdfjs/pdf.worker.min.js?v=0.4.3" defer></script>
+  <script src="/static/print-preview.js?v=0.4.3" defer></script>
+  <script src="/static/customer.js?v=0.4.3" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/start?autostart=1" aria-label="PrintSpot home">
+      <img src="/static/logo.png" class="brand-mark" alt="PrintSpot logo" aria-hidden="true">
+      <span class="brand-title">Print<span class="brand-highlight">Spot</span></span>
+    </a>
+    <span class="header-spacer"></span>
+    <span class="test-badge" id="test-badge" hidden>Test payment only</span>
+    <span class="status-pill" id="header-state" hidden></span>
+  </header>
+
+  <main id="main" class="shell" tabindex="-1">
+    <section id="welcome" class="hero" aria-labelledby="welcome-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Local · private · pay per page</p>
+        <h1 id="welcome-title">Print from your phone, right here.</h1>
+        <div class="notice error" id="printer-unavailable" hidden role="alert">
+          <div>
+            <strong>Printer unavailable</strong>
+            <div id="printer-unavailable-message">This printer cannot accept a new print job right now. Please ask staff for help.</div>
+          </div>
+        </div>
+        <p>Upload a PDF or image, choose your settings, review the exact price, and pay with a short-lived QR code. Your files stay on this printer host only while your session needs them.</p>
+        <div class="hero-actions">
+          <button class="button primary" id="start-button" type="button">Start a print session</button>
+        </div>
+        <ul class="trust-list">
+          <li>Documents live only in a private ephemeral spool and are deleted when the session ends.</li>
+          <li>The server, not your browser, enforces the payment deadline and releases jobs to the printer.</li>
+          <li>Nothing is submitted to the printer until payment is confirmed.</li>
+        </ul>
+      </div>
+      <div class="hero-side stack-sm">
+        <aside class="format-card connection-card" aria-labelledby="connect-title">
+          <p class="eyebrow">Connect from your phone</p>
+          <h2 id="connect-title">Scan to start printing</h2>
+
+          <div class="connection-option">
+            <span class="chip chip-accent">Already on Wi-Fi?</span>
+            <p class="connection-kicker">Use the Wi-Fi you're on</p>
+            <div class="connection-grid">
+              <div class="qr-frame connection-qr">
+                <img id="connection-qr-lan" alt="QR code that starts a private print session on this Wi-Fi" width="168" height="168">
+              </div>
+              <div class="connection-meta">
+                <p class="host-url" id="connection-url-lan">—</p>
+                <button class="button small" id="copy-lan" type="button">Copy link</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="muted small" id="connection-note">Scan to open a private session on your phone. No app or account is needed.</p>
+        </aside>
+
+        <aside class="format-card" aria-labelledby="formats-title">
+          <p class="eyebrow">This host accepts</p>
+          <h2 id="formats-title">Supported formats</h2>
+          <div class="chips" id="format-chips"><span class="chip">Loading…</span></div>
+          <dl class="summary-grid" id="host-summary">
+            <div><dt>Printer</dt><dd id="host-printer">—</dd></div>
+            <div><dt>Mode</dt><dd id="host-mode">—</dd></div>
+            <div><dt>Per page</dt><dd id="host-price">—</dd></div>
+            <div><dt>Max files</dt><dd id="host-files">—</dd></div>
+            <div><dt>Max pages</dt><dd id="host-pages">—</dd></div>
+          </dl>
+          <p class="muted small" id="host-note">No account needed. A private session link is created for you.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="session-shell" hidden aria-live="polite">
+      <div class="session-bar" id="session-bar">
+        <span class="session-code" id="session-code" hidden></span>
+        <span class="muted tiny">Keep this code to track your print in the queue.</span>
+      </div>
+      <div class="notice warn" id="session-connection" hidden role="status">
+        <div>
+          <strong>Connection interrupted</strong>
+          <div id="session-connection-text">Reconnecting to the printer host…</div>
+        </div>
+        <button class="button small" id="session-retry" type="button">Retry now</button>
+      </div>
+      <div id="session-notice" hidden></div>
+      <ol class="stepper" id="stepper" aria-label="Session steps">
+        <li data-step="upload">Upload</li>
+        <li data-step="settings">Settings</li>
+        <li data-step="review">Preview</li>
+        <li data-step="pay">Pay</li>
+      </ol>
+      <div id="session-root" class="stack"></div>
+      <div class="row-between" style="margin-top:1rem">
+        <a class="button subtle small" href="/start?autostart=1">Start over</a>
+        <span class="muted small">Session link is private to this browser tab.</span>
+      </div>
+    </section>
+
+    <section id="fatal" class="panel" hidden>
+      <p class="eyebrow">Session unavailable</p>
+      <h2 id="fatal-title">This session cannot be opened.</h2>
+      <p class="muted" id="fatal-message">The link may have expired or belongs to another printer host.</p>
+      <div class="field-actions">
+        <a class="button primary" href="/start?autostart=1">Start a new session</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell shell-narrow site-footer" style="padding-top:0">
+    <p class="muted tiny">
+      Documents are used only to validate, price, prepare, and print this session. They are never used for analytics,
+      training, advertising, or profiling. The host may keep temporary CUPS job data while printing; ask the operator
+      about this host's CUPS retention settings.
+    </p>
+  </footer>
+  <footer class="app-fixed-footer">
+    <span>A product by <a href="https://www.eminentailabs.com/" target="_blank" rel="noopener noreferrer">Eminent AI Labs</a></span>
+  </footer>
+</body>
+</html>

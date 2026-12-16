@@ -1,0 +1,12 @@
+{
+  "name": "PrintSpot",
+  "short_name": "PrintSpot",
+  "description": "Local paid printing from your phone.",
+  "start_url": "/start?autostart=1",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbfaf6",
+  "theme_color": "#fbfaf6",
+  "icons": []
+}

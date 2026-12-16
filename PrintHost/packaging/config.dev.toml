@@ -1,0 +1,84 @@
+# Development configuration. Isolated database/spool, mock CUPS, and mock
+# payments. LAN access is enabled only for same-Wi-Fi phone/QR testing; this
+# must never be used as a production configuration.
+#
+#   cd PrintHost
+#   python -m print_host.main --config packaging/config.dev.toml
+#
+# Open http://<host-ip>:8090 on the host or a device on the same Wi-Fi.
+# Binds to 0.0.0.0 and automatically resolves the host's LAN IP for QR codes.
+# To add the venue Wi-Fi join QR (QR only, no SSID/password text), run ./scripts/wifi-share.sh.
+
+[server]
+bind_host = "0.0.0.0"
+port = 8090
+public_base_url = "http://auto:8090"
+# Explicitly permits this mock-only dev service to accept same-Wi-Fi clients.
+allow_lan_dev = true
+trusted_lan_cidrs = []
+dev_mode = true
+
+[storage]
+database_path = "/tmp/print-host-dev/print-host.db"
+spool_path = "/tmp/print-host-dev/spool"
+backup_path = "/tmp/print-host-dev/backups"
+max_spool_age_seconds = 900
+min_free_spool_bytes = 536870912
+
+[limits]
+max_files_per_session = 10
+max_file_bytes = 20971520
+max_total_bytes = 52428800
+max_pages_per_session = 100
+max_copies = 25
+
+[printing]
+eligible_queues = ["HP_LaserJet_1020"]
+default_queue = "HP_LaserJet_1020"
+command_timeout_seconds = 20
+status_refresh_seconds = 3
+# Dashed unprintable border in the browser preview (HP 1020 PPD area).
+unprintable_margin_mm = 4.2
+mock_cups = true
+max_release_attempts = 3
+max_release_concurrency = 1
+
+[supplies]
+low_sheets_threshold = 25
+refill_reminder_sheets = 75
+
+[capabilities]
+soffice_path = ""
+
+[pricing]
+currency = "INR"
+per_page_bw_minor = 500
+per_page_color_minor = 1500
+service_fee_minor = 0
+tax_basis_points = 0
+rounding_minor = 1
+
+[payment]
+provider = "mock"
+payment_deadline_seconds = 60
+currency = "INR"
+mock_auto_resolve_seconds = 0
+
+[session]
+ttl_seconds = 1800
+kiosk_handoff_seconds = 180
+quote_ttl_seconds = 900
+
+[security]
+operator_auth_mode = "local-password"
+session_token_bytes = 32
+cookie_secure = false
+
+[workers]
+enabled = true
+expiry_interval_seconds = 0.5
+release_interval_seconds = 0.5
+status_interval_seconds = 1.0
+cleanup_interval_seconds = 15.0
+health_interval_seconds = 5.0
+lease_seconds = 15

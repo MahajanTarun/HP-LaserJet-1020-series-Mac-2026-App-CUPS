@@ -1,0 +1,83 @@
+# HARDWARE ACCEPTANCE OVER THE LAN — prints to the real CUPS queue and is
+# reachable from a phone on the same Wi-Fi.
+#
+# This is the end-to-end manual test configuration: real printer, real LAN QR,
+# mock payment (clearly labelled). Run only when the printer is physically
+# connected and you intend to produce test pages.
+#
+#   PRINT_HOST_WIFI_* comes from .env (see ./scripts/wifi-share.sh).
+#   ./scripts/start.sh --config packaging/config.hardware-lan.toml
+#
+# Kiosk:    http://<host-ip>:8092/
+# Customer: http://<host-ip>:8092/start
+# Operator: http://<host-ip>:8092/operator
+#
+# Automatically listens on all interfaces (0.0.0.0) and derives the active LAN IP.
+
+[server]
+bind_host = "0.0.0.0"
+port = 8092
+public_base_url = "http://auto:8092"
+dev_mode = true
+trusted_lan_cidrs = []
+
+[storage]
+database_path = "/tmp/print-host-hardware-lan/print-host.db"
+spool_path = "/tmp/print-host-hardware-lan/spool"
+backup_path = "/tmp/print-host-hardware-lan/backups"
+
+[limits]
+max_files_per_session = 10
+max_file_bytes = 20971520
+max_total_bytes = 52428800
+max_pages_per_session = 100
+max_copies = 25
+
+[printing]
+eligible_queues = ["HP_LaserJet_1020"]
+default_queue = "HP_LaserJet_1020"
+command_timeout_seconds = 20
+status_refresh_seconds = 3
+unprintable_margin_mm = 4.2
+mock_cups = false
+max_release_attempts = 3
+max_release_concurrency = 1
+
+[supplies]
+low_sheets_threshold = 25
+refill_reminder_sheets = 75
+
+[capabilities]
+soffice_path = ""
+
+[pricing]
+currency = "INR"
+per_page_bw_minor = 500
+per_page_color_minor = 1500
+service_fee_minor = 0
+tax_basis_points = 0
+rounding_minor = 1
+
+[payment]
+provider = "mock"
+payment_deadline_seconds = 60
+currency = "INR"
+
+[session]
+ttl_seconds = 1800
+kiosk_handoff_seconds = 180
+quote_ttl_seconds = 900
+
+[security]
+operator_auth_mode = "local-password"
+session_token_bytes = 32
+cookie_secure = false
+
+[workers]
+enabled = true
+expiry_interval_seconds = 1.0
+release_interval_seconds = 1.0
+status_interval_seconds = 2.0
+cleanup_interval_seconds = 30.0
+health_interval_seconds = 10.0
+lease_seconds = 15

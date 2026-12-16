@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#eef0ed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <title>PrintSpot · Operator</title>
+  <link rel="stylesheet" href="/static/styles.css?v=0.4.3">
+  <script src="/static/common.js?v=0.4.3" defer></script>
+  <script src="/static/operator.js?v=0.4.3" defer></script>
+</head>
+<body class="operator-body">
+  <a class="skip-link" href="#operator-main">Skip to content</a>
+
+  <section class="login-wrap" id="login-view">
+    <div class="panel">
+      <p class="eyebrow">PrintSpot</p>
+      <h1 style="font-size:1.7rem">Operator sign-in</h1>
+      <p class="muted small">Local administration only. There is no document download or preview facility on this host.</p>
+      <form id="login-form" class="stack" novalidate>
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" maxlength="64" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+        </div>
+        <div class="notice error" id="login-error" hidden></div>
+        <button class="button primary block" id="login-button" type="submit">Sign in</button>
+      </form>
+      <p class="muted tiny" style="margin-top:1rem">Create the first operator with the host's bootstrap command. Passwords are stored as scrypt hashes; sessions are HttpOnly and CSRF-protected.</p>
+    </div>
+  </section>
+
+  <main id="operator-main" class="operator-shell" hidden tabindex="-1">
+    <header class="row-between" style="margin-bottom:1rem">
+      <div>
+        <p class="eyebrow" style="margin-bottom:0.15rem">PrintSpot · operator</p>
+        <h1 style="font-size:clamp(1.5rem,3vw,2.1rem);margin:0">Queue control</h1>
+      </div>
+      <div class="row">
+        <span class="test-badge" id="op-test-badge" hidden>Test payments</span>
+        <span class="status-pill" id="op-operator"></span>
+        <button class="button small" id="op-refresh" type="button">Refresh</button>
+        <button class="button small subtle" id="op-logout" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <div class="notice error" id="op-error" hidden></div>
+
+    <section class="metric-grid" id="op-metrics" aria-label="Host summary"></section>
+
+    <div class="operator-grid" style="margin-top:1rem">
+      <div class="stack">
+        <section class="panel">
+          <div class="section-title">
+            <h2>Held sessions</h2>
+            <span class="muted small" id="op-held-count">—</span>
+          </div>
+          <p class="muted small">Paid failures and payment-review sessions. Resolving records the operator, reason, and a terminal recovery state. No automatic reprint occurs.</p>
+          <div class="table-wrap" style="margin-top:0.7rem">
+            <table class="data">
+              <thead>
+                <tr><th>Session</th><th>State</th><th>Amount</th><th>Reason</th><th>Updated</th><th>Recovery</th></tr>
+              </thead>
+              <tbody id="op-held-body"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-title">
+            <h2>Recent sessions</h2>
+            <div class="row">
+              <label class="small muted" for="op-state-filter">Filter</label>
+              <select id="op-state-filter" style="min-width:11rem">
+                <option value="">All states</option>
+                <option value="DRAFT">Draft</option>
+                <option value="QUOTED">Quoted</option>
+                <option value="AWAITING_PAYMENT">Awaiting payment</option>
+                <option value="PAID">Paid</option>
+                <option value="QUEUED">Queued</option>
+                <option value="SUBMITTED">Submitted</option>
+                <option value="PRINTING">Printing</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="EXPIRED">Expired</option>
+                <option value="PAYMENT_REQUIRES_REVIEW">Payment review</option>
+                <option value="OPERATOR_HOLD">Operator hold</option>
+                <option value="PRINT_FAILED">Print failed</option>
+                <option value="RECONCILED">Reconciled</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th>Session</th><th>State</th><th>Entry</th><th>Payment</th><th>Docs</th><th>Jobs</th><th>Total</th><th>Updated</th><th>Action</th></tr>
+              </thead>
+              <tbody id="op-sessions-body"><tr><td colspan="9" class="muted">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-title"><h2>Find a session</h2></div>
+          <p class="muted small">Paste the private session token from the customer page. The lookup never returns document names, paths, previews, or contents.</p>
+          <form id="op-lookup-form" class="row" style="margin-top:0.6rem" novalidate>
+            <input id="op-lookup-token" type="text" autocomplete="off" spellcheck="false" minlength="20" maxlength="200" placeholder="Session token" style="flex:1;min-width:14rem" aria-label="Session token">
+            <button class="button" type="submit">Look up</button>
+          </form>
+          <div id="op-lookup-result" style="margin-top:0.8rem"></div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel" id="op-supplies-panel">
+          <div class="section-title">
+            <h2>Paper &amp; cartridge</h2>
+            <span class="status-pill" id="op-supply-status">—</span>
+          </div>
+          <p class="muted small">Track sheets loaded, used, and remaining. Completed prints decrement the estimate automatically. CUPS fault reasons are shown when the driver reports them; the HP 1020 has no toner chip, so a physical check is still authoritative.</p>
+          <div id="op-supplies" class="stack-sm" style="margin-top:0.7rem"></div>
+          <form id="op-supplies-form" class="stack-sm" style="margin-top:0.9rem" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="op-supply-queue">Printer</label>
+                <select id="op-supply-queue"></select>
+              </div>
+              <div class="field">
+                <label for="op-supply-added">Sheets added</label>
+                <input id="op-supply-added" type="number" min="0" max="10000" step="1" inputmode="numeric" placeholder="e.g. 250">
+              </div>
+              <div class="field">
+                <label for="op-supply-capacity">Tray capacity</label>
+                <input id="op-supply-capacity" type="number" min="0" max="10000" step="1" inputmode="numeric" placeholder="e.g. 250">
+              </div>
+              <div class="field">
+                <label for="op-supply-cartridge">Cartridge state</label>
+                <select id="op-supply-cartridge">
+                  <option value="">No change</option>
+                  <option value="ok">OK</option>
+                  <option value="low">Low</option>
+                  <option value="empty">Empty</option>
+                  <option value="error">Error / print quality fault</option>
+                  <option value="unknown">Unknown</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="op-supply-note">Cartridge or paper note</label>
+              <input id="op-supply-note" type="text" maxlength="255" placeholder="Optional: lot number, fault noticed, or refill note">
+            </div>
+            <div class="field-actions">
+              <button class="button primary small" id="op-supply-save" type="submit">Save paper &amp; cartridge</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" id="op-pricing-panel">
+          <div class="section-title">
+            <h2>Page pricing</h2>
+            <span class="status-pill" id="op-price-currency">INR</span>
+          </div>
+          <p class="muted small">Per-page prices in the host currency. Changes apply to new quotes only; a quote already shown to a customer stays locked at its original price.</p>
+          <form id="op-pricing-form" class="stack-sm" style="margin-top:0.7rem" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="op-price-bw">Black &amp; white per page</label>
+                <input id="op-price-bw" type="number" min="0" max="1000" step="0.01" inputmode="decimal" required>
+              </div>
+              <div class="field">
+                <label for="op-price-color">Colour per page</label>
+                <input id="op-price-color" type="number" min="0" max="1000" step="0.01" inputmode="decimal" required>
+              </div>
+            </div>
+            <div class="field-actions">
+              <button class="button primary small" id="op-price-save" type="submit">Save page prices</button>
+            </div>
+          </form>
+          <p class="muted tiny" style="margin-top:0.55rem">At least one price must be greater than zero. Only an administrator can change prices; every change is audited.</p>
+        </section>
+
+        <section class="panel" id="op-wifi-panel">
+          <div class="section-title">
+            <h2>Venue Wi-Fi QR</h2>
+            <span class="status-pill" id="op-wifi-status">—</span>
+          </div>
+          <p class="muted small">Walk-up customers scan this QR to join the venue network. The kiosk shows only the QR; the Wi-Fi name and password are never displayed. The network itself is owned by the venue router.</p>
+          <form id="op-wifi-form" class="stack-sm" style="margin-top:0.7rem" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="op-wifi-ssid">Network name (SSID)</label>
+                <input id="op-wifi-ssid" type="text" maxlength="32" autocomplete="off" spellcheck="false" required>
+              </div>
+              <div class="field">
+                <label for="op-wifi-security">Security</label>
+                <select id="op-wifi-security" aria-describedby="op-wifi-security-note">
+                  <option value="wpa" title="Password-protected network (WPA/WPA2)">WPA2</option>
+                  <option value="open" title="Passwordless network">Open</option>
+                </select>
+                <p class="muted tiny" id="op-wifi-security-note">WPA2 is a normal password network. Open means the router requires no password.</p>
+              </div>
+            </div>
+            <div class="field" id="op-wifi-password-field">
+              <label for="op-wifi-password">Password</label>
+              <input id="op-wifi-password" type="password" maxlength="63" autocomplete="new-password" spellcheck="false" placeholder="Leave blank to keep the current password">
+              <p class="muted tiny" id="op-wifi-password-note">Stored in a private file on this host (mode 0600), never in the database, backups, logs, or the kiosk display.</p>
+            </div>
+            <label class="check-field">
+              <input id="op-wifi-share" type="checkbox">
+              Show the join QR on the kiosk
+            </label>
+            <div class="field-actions">
+              <button class="button primary small" id="op-wifi-save" type="submit">Save Wi-Fi QR</button>
+              <button class="button small" id="op-wifi-clear" type="button" hidden>Remove override</button>
+            </div>
+          </form>
+          <div id="op-wifi-preview" class="wifi-preview" hidden>
+            <div class="qr-frame"><img id="op-wifi-qr" alt="Preview of the venue Wi-Fi join QR" width="180" height="180"></div>
+            <p class="muted tiny" id="op-wifi-preview-note"></p>
+          </div>
+          <p class="muted tiny" style="margin-top:0.55rem">Changes reach the kiosk within about 15 seconds; no restart is needed. Only an administrator can change these settings, and every change is audited without the password.</p>
+        </section>
+
+        <section class="panel">
+          <div class="section-title">
+            <h2>Printer & release</h2>
+            <span class="status-pill" id="op-release-pill">—</span>
+          </div>
+          <div id="op-printers" class="stack-sm"></div>
+          <div class="button-row" style="margin-top:0.8rem">
+            <button class="button small" id="op-release-toggle" type="button">Pause release</button>
+          </div>
+          <p class="muted tiny" style="margin-top:0.55rem">Pausing release leaves paid sessions queued. The CUPS queue can also be paused independently.</p>
+        </section>
+
+        <section class="panel">
+          <div class="section-title"><h2>Host address</h2></div>
+          <p class="host-url" id="op-host-url">—</p>
+          <div class="row" style="margin-top:0.7rem;align-items:flex-start">
+            <img class="qr-mini" id="op-host-qr" alt="QR code for the customer site">
+            <p class="muted small" style="flex:1;min-width:9rem">Customers on the same LAN can scan this code or type the address. The host binds only to configured interfaces.</p>
+          </div>
+          <dl class="kv" style="margin-top:0.8rem">
+            <dt>Capability</dt><dd id="op-capability">—</dd>
+            <dt>Reason</dt><dd id="op-capability-reason">—</dd>
+            <dt>Spool free</dt><dd id="op-spool">—</dd>
+          </dl>
+        </section>
+
+        <section class="panel">
+          <div class="section-title"><h2>Redacted audit</h2></div>
+          <ul class="audit-list" id="op-audit"><li class="muted">Loading…</li></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-fixed-footer">
+    <span>A product by <a href="https://www.eminentailabs.com/" target="_blank" rel="noopener noreferrer">Eminent AI Labs</a></span>
+  </footer>
+</body>
+</html>

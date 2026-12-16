@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "print-host"
+version = "0.4.3"
+description = "Local paid LAN printing host for CUPS printers"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "sqlalchemy>=2.0",
+  "alembic>=1.13",
+  "pypdf>=4.0",
+  "qrcode>=7.4",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.27",
+  "pytest>=8.0",
+]
+
+[project.scripts]
+print-host = "print_host.main:run"
+print-host-bootstrap = "print_host.bootstrap_operator:main"
+
+[tool.setuptools.packages.find]
+include = ["print_host*"]
+
+[tool.setuptools.package-data]
+print_host = [
+  "web/**/*",
+  "persistence/migrations/**/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+  "ignore::DeprecationWarning",
+]
