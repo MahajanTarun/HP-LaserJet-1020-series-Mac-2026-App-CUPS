@@ -22,7 +22,7 @@ struct ContentView: View {
             }
         }
         .animation(.easeOut(duration: 0.16), value: manager.processingOverlayMessage)
-        .frame(minWidth: 900, minHeight: 620)
+        .frame(minWidth: 1080, minHeight: 640)
         .fileImporter(isPresented: $manager.isImporterPresented, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { result in
             switch result {
             case .success(let urls):

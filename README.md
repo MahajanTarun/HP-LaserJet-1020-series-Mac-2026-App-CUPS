@@ -10,6 +10,18 @@ Tested and working on: **macOS 26 Tahoe**.
 
 ---
 
+## Prefer an app?
+
+[`HP1020PrinterApp`](HP1020PrinterApp/README.md) is a native macOS app that installs these files for you, connects the printer, and prints with page previews, page picking, scaling and two-sided printing by hand. It also watches the print queue, so old documents don't print by surprise when you switch the printer on.
+
+![HP1020 Printer app](HP1020PrinterApp/docs/images/workspace.png)
+
+```bash
+./install.sh
+```
+
+---
+
 ## Why does this exist?
 
 The HP LaserJet printers uses a proprietary print language called ZJS. Apple's HP driver package contains a CUPS filter (`rasterToHPZJS`) that handles the conversion — but the installer is hard-blocked to only run on macOS 12.0 or older. The printer hardware itself works fine, the drivers work fine, Apple just never updated the version check.

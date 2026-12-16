@@ -9,7 +9,10 @@ func parsePrintJobs(_ output: String) -> [PrintJob] {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { continue }
 
-        if !line.hasPrefix(" "), let job = parseJobHeader(trimmed) {
+        // Job lines start at the margin; their details are indented with a tab (or spaces).
+        // Treating an indented "Status: Waiting for printer…" as a job made phantom jobs.
+        let isIndented = line.first.map { $0 == " " || $0 == "\t" } ?? false
+        if !isIndented, let job = parseJobHeader(trimmed) {
             currentIndexByJobID[job.id] = jobs.count
             jobs.append(job)
             continue
@@ -39,6 +42,8 @@ private func parseJobHeader(_ line: String) -> PrintJob? {
     guard parts.count >= 4 else { return nil }
 
     let jobID = parts[0]
+    // A job ID is "<queue>-<number>"; anything else (an lpstat message) is not a job.
+    guard let number = jobID.split(separator: "-").last, Int(number) != nil, jobID.contains("-") else { return nil }
     let printerName = jobID.split(separator: "-").dropLast().joined(separator: "-")
     let owner = parts[1]
     let size = parts[2]

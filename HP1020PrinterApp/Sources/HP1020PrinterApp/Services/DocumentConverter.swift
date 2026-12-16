@@ -45,16 +45,7 @@ enum DocumentConverter {
 
     /// Paper size in points for laying out converted text documents.
     static func paperSize(for size: PrintPaperSize) -> NSSize {
-        switch size {
-        case .letter: NSSize(width: 612, height: 792)
-        case .legal: NSSize(width: 612, height: 1008)
-        case .a5: NSSize(width: 420, height: 595)
-        case .b5: NSSize(width: 499, height: 709)
-        case .envelopeDL: NSSize(width: 312, height: 624)
-        case .envelope10: NSSize(width: 297, height: 684)
-        case .a4: NSSize(width: 595, height: 842)
-        case .printerDefault: PrintPaperSize.localeDefault == .letter ? NSSize(width: 612, height: 792) : NSSize(width: 595, height: 842)
-        }
+        NSSize(width: size.pointSize.width, height: size.pointSize.height)
     }
 
     // MARK: - Images

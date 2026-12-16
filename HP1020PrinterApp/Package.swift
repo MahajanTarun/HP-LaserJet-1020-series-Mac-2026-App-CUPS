@@ -11,6 +11,8 @@ let package = Package(
         .executable(name: "HP1020PrinterApp", targets: ["HP1020PrinterApp"])
     ],
     targets: [
-        .executableTarget(name: "HP1020PrinterApp")
+        .executableTarget(name: "HP1020PrinterApp"),
+        // Swift Testing (ships with the Command Line Tools; XCTest does not).
+        .testTarget(name: "HP1020PrinterAppTests", dependencies: ["HP1020PrinterApp"])
     ]
 )

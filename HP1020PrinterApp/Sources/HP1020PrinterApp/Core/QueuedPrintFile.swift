@@ -51,6 +51,8 @@ struct QueuedPrintFile: Identifiable, Equatable {
     var isSubmitting = false
     var conversion: ConversionState
     var pageCount: Int?
+    /// Pages the user ticked in the page preview column; nil follows the Pages setting.
+    var selectedPages: Set<Int>?
 
     init(url: URL) {
         self.url = url
@@ -88,6 +90,12 @@ struct QueuedPrintFile: Identifiable, Equatable {
         }
     }
 
+    /// True when the page preview column can show and pick this document's pages.
+    var canSelectPages: Bool {
+        guard let printURL, pageCount != nil else { return false }
+        return PrintDocumentBuilder.canSelectPages(of: printURL)
+    }
+
     var isPrintable: Bool {
         isIncluded && !isSubmitting && printURL != nil
     }
@@ -122,7 +130,12 @@ struct QueuedPrintFile: Identifiable, Equatable {
     static func countPages(at url: URL) -> Int? {
         switch url.pathExtension.lowercased() {
         case "pdf":
-            return PDFDocument(url: url)?.pageCount
+            // A password-protected or damaged PDF has no countable pages; CUPS still gets
+            // the file as it is.
+            guard let document = PDFDocument(url: url), !document.isLocked || document.unlock(withPassword: ""),
+                  document.pageCount > 0
+            else { return nil }
+            return document.pageCount
         case "png", "jpg", "jpeg", "jpe", "gif", "bmp", "heic", "heif", "webp":
             return 1
         default:

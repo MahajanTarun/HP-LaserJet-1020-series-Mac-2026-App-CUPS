@@ -12,7 +12,7 @@ enum PrinterHealth {
             return
         }
         if !printer.isConnected { self = .error }
-        else if !printer.isEnabled { self = .warning }
+        else if printer.attention != nil || !printer.isEnabled { self = .warning }
         else if printer.isPrinting { self = .busy }
         else { self = .ready }
     }

@@ -34,6 +34,11 @@ struct HP1020PrinterApp: App {
                 }
                 .keyboardShortcut("r", modifiers: [.command])
 
+                Button("Check Print Queue") {
+                    manager.checkQueueNow()
+                }
+                .keyboardShortcut("r", modifiers: [.command, .shift])
+
                 Button("Connect / Repair HP LaserJet 1020") {
                     manager.reconnectHP1020()
                 }
@@ -45,6 +50,13 @@ struct HP1020PrinterApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Leftovers from the last run. Done here rather than in PrinterManager.init, so
+        // creating a manager (as the tests do) never deletes files that are in use.
+        DocumentConverter.removeConvertedFiles()
+        PrintDocumentBuilder.removeTemporaryFiles()
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
     }
