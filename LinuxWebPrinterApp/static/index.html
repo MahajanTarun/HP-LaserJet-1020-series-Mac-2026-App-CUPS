@@ -3,102 +3,103 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HP1020 Linux Web Printer</title>
+  <title>HP1020 Printer</title>
+  <link rel="icon" href="/static/icon.png">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  <div id="overlay" class="overlay hidden">
-    <div class="loader-card">
-      <div class="spinner"></div>
-      <div id="overlayText">Working...</div>
+  <div class="app" id="app">
+    <header class="header">
+      <div class="printer-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-printer"/></svg></div>
+      <div class="printer-title">
+        <div class="printer-name" id="printerName">HP1020 Printer</div>
+        <div class="printer-status" id="printerStatus"><span class="dot"></span><span class="text">Loading…</span></div>
+      </div>
+      <div class="spacer"></div>
+      <div id="headerAction"></div>
+      <button class="btn" id="togglePages" hidden><svg class="i" viewBox="0 0 24 24"><use href="#i-sidebar"/></svg><span>Hide Pages</span></button>
+      <div class="menu-wrap">
+        <button class="btn borderless" id="moreButton" aria-haspopup="menu"><svg class="i" viewBox="0 0 24 24"><use href="#i-ellipsis"/></svg><span>More</span><svg class="i small" viewBox="0 0 24 24"><use href="#i-chevron-down"/></svg></button>
+      </div>
+    </header>
+
+    <div class="main" id="main">
+      <aside class="pages-column" id="pagesColumn" hidden>
+        <div class="pages-header"><strong>Pages</strong><span id="pagesSummary"></span></div>
+        <div class="pages-scroll" id="pagesScroll"></div>
+      </aside>
+
+      <main class="workspace" id="workspace">
+        <div id="banners"></div>
+        <div class="dropzone" id="dropzone">
+          <div class="drop-icon"><svg viewBox="0 0 24 24"><use href="#i-doc-add"/></svg></div>
+          <div class="drop-text">
+            <div class="drop-title" id="dropTitle">Add documents to print</div>
+            <div class="drop-sub" id="dropSub">Drag files or folders anywhere in the window. PDF, images, text, Word, RTF and HTML are supported.</div>
+          </div>
+          <button class="btn" id="chooseFiles"><svg class="i" viewBox="0 0 24 24"><use href="#i-folder"/></svg>Choose Files…</button>
+        </div>
+        <section id="documentsSection" hidden>
+          <div class="section-head"><h2 id="documentsTitle">Documents</h2><div class="spacer"></div>
+            <button class="btn" id="removeProblems" hidden>Remove Unprintable</button>
+            <button class="btn" id="clearAll">Clear All</button></div>
+          <div class="card" id="documentList"></div>
+        </section>
+        <section id="queueSection"></section>
+        <section id="sharingSection"></section>
+      </main>
+
+      <aside class="inspector" id="inspector">
+        <div class="inspector-scroll" id="inspectorScroll"></div>
+        <div class="print-footer">
+          <div class="summary" id="printSummary"></div>
+          <button class="btn primary large" id="printButton" disabled><svg class="i" viewBox="0 0 24 24"><use href="#i-printer-fill"/></svg><span>Print</span></button>
+          <div class="footer-note" id="footerNote"></div>
+        </div>
+      </aside>
     </div>
+
+    <footer class="statusbar">
+      <span class="status-message" id="statusMessage"><svg class="i small" viewBox="0 0 24 24"><use href="#i-info"/></svg><span></span></span>
+      <span class="version" id="version"></span>
+    </footer>
   </div>
 
-  <main class="shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <img src="/static/logo.png" alt="PrintSpot KIOSK logo" class="brand-logo">
-        <div>
-          <h1>Print<span class="brand-highlight">Spot</span> <span class="brand-sub">KIOSK</span></h1>
-          <p>Linux CUPS Web UI</p>
-        </div>
-      </div>
+  <div class="drop-overlay" id="dropOverlay" hidden><div>Drop to add documents</div></div>
+  <div class="modal-backdrop" id="modal" hidden><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-icon"><svg viewBox="0 0 24 24"><use href="#i-printer"/></svg></div>
+    <h3 id="modalTitle"></h3><p id="modalMessage"></p><div class="modal-buttons" id="modalButtons"></div>
+  </div></div>
+  <div class="context-menu" id="contextMenu" role="menu" hidden></div>
+  <input type="file" id="fileInput" multiple hidden>
 
-      <button id="refreshBtn" class="button subtle">Refresh</button>
-      <div id="printerList" class="printer-list"></div>
-    </aside>
-
-    <section class="content">
-      <header class="toolbar">
-        <div>
-          <h2 id="printerTitle">Select a printer</h2>
-          <p id="printerStatus">CUPS status will appear here.</p>
-        </div>
-        <span id="statusBadge" class="badge muted">Unknown</span>
-      </header>
-
-      <div class="grid">
-        <section class="panel">
-          <h3>Actions</h3>
-          <div class="action-row">
-            <button id="pauseQueueBtn" class="button">Pause Queue</button>
-            <button id="resumeQueueBtn" class="button">Resume Queue</button>
-          </div>
-          <label class="switch-row">
-            <span>
-              <strong>Share on Local Network</strong>
-              <small>Uses CUPS printer sharing for LAN devices.</small>
-            </span>
-            <input id="shareToggle" type="checkbox">
-          </label>
-          <div id="shareUrls" class="url-list"></div>
-        </section>
-
-        <section class="panel">
-          <h3>Print Settings</h3>
-          <div class="settings">
-            <label>Copies <input id="copies" type="number" min="1" max="99" value="1"></label>
-            <label>Pages <input id="pageRange" type="text" placeholder="All, or 1-3,5"></label>
-            <label>Orientation
-              <select id="orientation">
-                <option value="auto">Auto</option>
-                <option value="portrait">Portrait</option>
-                <option value="landscape">Landscape</option>
-              </select>
-            </label>
-            <label class="check"><input id="fitToPage" type="checkbox"> Scale to fit</label>
-            <label class="check"><input id="collate" type="checkbox"> Collate copies</label>
-          </div>
-        </section>
-
-        <section class="panel upload-panel">
-          <div class="panel-head">
-            <h3>Files to Print</h3>
-            <button id="printBtn" class="button primary">Print Selected</button>
-          </div>
-          <label id="dropZone" class="drop-zone">
-            <input id="fileInput" type="file" multiple>
-            <strong>Drop files here</strong>
-            <span>or click to choose documents</span>
-          </label>
-          <div id="uploadList" class="list"></div>
-        </section>
-
-        <section class="panel jobs-panel">
-          <div class="panel-head">
-            <h3>Job Queue</h3>
-            <button id="refreshJobsBtn" class="button subtle">Refresh Jobs</button>
-          </div>
-          <div id="jobList" class="list"></div>
-        </section>
-      </div>
-    </section>
-  </main>
-  <footer class="app-fixed-footer">
-    <span id="versionLabel">v0.1.0</span>
-    <span>A product by <a href="https://www.eminentailabs.com/" target="_blank" rel="noopener noreferrer">Eminent AI Labs</a></span>
-  </footer>
-
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-printer" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7 9V3.5h10V9M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M7 14h10v6.5H7z"/></symbol>
+    <symbol id="i-printer-fill" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v5H7zM4.5 9h15A1.5 1.5 0 0 1 21 10.5v5a1.5 1.5 0 0 1-1.5 1.5H18v-4H6v4H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9zM7 14h10v7H7z"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 4.5v15" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="16" cy="12" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-doc-add" viewBox="0 0 24 24"><path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M13.5 3 19 8.5V11M13.5 3v5.5H19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="17" cy="17" r="4.5" fill="currentColor"/><path d="M17 14.8v4.4M14.8 17h4.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="#fff" stroke="#b9bcc4" stroke-width="1.2"/><path d="M14 3v5h5" fill="#eef0f3" stroke="#b9bcc4" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-xmark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M9 9l6 6M15 9l-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M7 6.3a7.5 7.5 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.5 2.8 19.5h18.4z" fill="currentColor"/><path d="M12 9.5v5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="#fff"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M10 8.5v7M14 8.5v7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-cable" viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tray" viewBox="0 0 24 24"><path d="M3 13h5l1.5 2.5h5L16 13h5v5.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5zM5 13l2-7h10l2 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-5.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5a5.5 5.5 0 0 1-4.6-2.5L3.5 13a1.5 1.5 0 0 1 2.5-1.6L8 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-duplex" viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3.5M20 4v4h-4M20 15a8 8 0 0 1-14 3.5M4 20v-4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </svg>
   <script src="/static/app.js"></script>
 </body>
 </html>

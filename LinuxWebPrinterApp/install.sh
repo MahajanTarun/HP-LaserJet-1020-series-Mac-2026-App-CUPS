@@ -18,14 +18,17 @@ need_command python3 || missing=1
 need_command lpstat || missing=1
 need_command lp || missing=1
 need_command cancel || missing=1
+need_command qpdf || missing=1
+need_command pdfinfo || missing=1
+need_command pdftoppm || missing=1
 
 if [[ "$missing" -ne 0 ]]; then
   cat <<'MSG'
 
-Install CUPS client tools first. Common commands:
-  Debian/Ubuntu: sudo apt install cups cups-client
-  Fedora:        sudo dnf install cups cups-client
-  Arch:          sudo pacman -S cups
+Install the CUPS tools, poppler and qpdf first (img2pdf is optional, for images):
+  Debian/Ubuntu: sudo apt install cups cups-client poppler-utils qpdf img2pdf
+  Fedora:        sudo dnf install cups cups-client poppler-utils qpdf python3-img2pdf
+  Arch:          sudo pacman -S cups poppler qpdf img2pdf
 
 MSG
   exit 1

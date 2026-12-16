@@ -23,7 +23,7 @@ case "${1:-open}" in
     exec python3 "$APP_DIR/app.py"
     ;;
   --version|-v)
-    sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' "$APP_DIR/app.py"
+    sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' "$APP_DIR/workspace.py"
     ;;
   open)
     if ! is_running; then
