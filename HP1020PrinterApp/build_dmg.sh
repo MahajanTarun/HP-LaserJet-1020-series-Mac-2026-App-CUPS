@@ -5,9 +5,10 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 WORKSPACE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 APP_NAME="HP1020 Printer.app"
 APP_PATH="$WORKSPACE_DIR/$APP_NAME"
-DIST_DIR="$WORKSPACE_DIR/dist"
+DIST_DIR="${HP1020_DIST_DIR:-$WORKSPACE_DIR/dist}"
 DMG_STAGING="$DIST_DIR/dmg-root"
-DMG_NAME="HP1020-Printer-Installer.dmg"
+# Set HP1020_DMG_NAME for release files, e.g. HP1020-Printer-1.4.0-AppleSilicon.dmg.
+DMG_NAME="${HP1020_DMG_NAME:-HP1020-Printer-Installer.dmg}"
 DMG_PATH="$DIST_DIR/$DMG_NAME"
 VOLUME_NAME="HP1020 Printer"
 

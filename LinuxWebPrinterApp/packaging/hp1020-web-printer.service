@@ -1,0 +1,13 @@
+[Unit]
+Description=HP1020 Web Printer
+After=network.target
+
+[Service]
+Type=simple
+Environment=HP1020_WEB_HOST=127.0.0.1
+Environment=HP1020_WEB_PORT=8090
+ExecStart=/usr/bin/hp1020-printer serve
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

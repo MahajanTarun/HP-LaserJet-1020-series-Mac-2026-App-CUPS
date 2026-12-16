@@ -21,6 +21,23 @@ A native macOS app for printing on an HP LaserJet 1020 / 1020 Plus. It installs 
 
 ## Install
 
+### Download
+
+Get the disk image for your Mac from the [latest release](https://github.com/MahajanTarun/HP-LaserJet-1020-series-Mac-2026-App-CUPS/releases/latest):
+
+| Your Mac | Download |
+| --- | --- |
+| Apple Silicon (M1, M2, M3, M4 and later) | `HP1020-Printer-<version>-AppleSilicon.dmg` |
+| Intel | `HP1020-Printer-<version>-Intel.dmg` |
+
+Not sure? Open the Apple menu → About This Mac: "Chip: Apple M…" means Apple Silicon, "Processor: Intel" means Intel.
+
+Open the disk image and drag **HP1020 Printer** to Applications. The app isn't signed with an Apple Developer ID, so the first time macOS blocks it: open **System Settings → Privacy & Security** and click **Open Anyway** (or right-click the app, choose **Open**, then **Open**).
+
+HP's printer filters are Intel programs. On Apple Silicon they run through Rosetta 2, which macOS offers to install the first time you print, if it isn't installed already.
+
+### Install from the source
+
 From the root of this repository:
 
 ```sh
@@ -149,7 +166,14 @@ Changing the queue or sharing may ask for your Mac password, because macOS requi
 ./build_app.sh
 ```
 
-This creates `HP1020 Printer.app` in the repository root. The build uses only SwiftPM, SwiftUI, AppKit, PDFKit and the CUPS command-line tools, with no third-party dependencies.
+This creates `HP1020 Printer.app` in the repository root, for Apple Silicon by default. For other Macs:
+
+```sh
+HP1020_ARCH=x86_64 ./build_app.sh      # Intel
+HP1020_ARCH=universal ./build_app.sh   # Apple Silicon and Intel in one app
+```
+
+The build uses only SwiftPM, SwiftUI, AppKit, PDFKit and the CUPS command-line tools, with no third-party dependencies.
 
 To make a disk image you can share:
 
@@ -157,7 +181,7 @@ To make a disk image you can share:
 ./HP1020PrinterApp/build_dmg.sh
 ```
 
-It is written to `dist/HP1020-Printer-Installer.dmg`. Open it and drag `HP1020 Printer.app` to Applications.
+It is written to `dist/HP1020-Printer-Installer.dmg`. `HP1020_ARCH` works here too, and `HP1020_DMG_NAME` / `HP1020_DIST_DIR` set the file name and folder. Open it and drag `HP1020 Printer.app` to Applications.
 
 ## Tests
 

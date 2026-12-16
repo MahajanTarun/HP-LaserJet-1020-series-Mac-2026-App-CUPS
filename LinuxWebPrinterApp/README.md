@@ -12,6 +12,29 @@ Lightweight Linux web UI for managing and printing through CUPS. It is a separat
 - Optional CUPS LAN sharing with IPP URL display.
 - No Python package dependencies; uses the Python standard library.
 
+## Install on Ubuntu / Debian
+
+Download `hp1020-web-printer_<version>_all.deb` from the [latest release](https://github.com/MahajanTarun/HP-LaserJet-1020-series-Mac-2026-App-CUPS/releases/latest), then:
+
+```bash
+sudo apt install ./hp1020-web-printer_*_all.deb
+```
+
+This installs the CUPS tools it needs and, as a recommendation, the `printer-driver-foo2zjs` driver for the HP LaserJet 1020. Open **HP1020 Printer** from your apps, or run `hp1020-printer`; it starts the web UI and opens http://127.0.0.1:8090. To start it at login:
+
+```bash
+systemctl --user enable --now hp1020-web-printer
+```
+
+Remove it with `sudo apt remove hp1020-web-printer`. For other distributions, use `hp1020-web-printer-<version>-linux.tar.gz` and the steps below.
+
+### Build the packages
+
+```bash
+./packaging/build_packages.sh     # on Debian/Ubuntu (needs dpkg-deb)
+./packaging/build_in_docker.sh    # anywhere with Docker
+```
+
 ## Requirements
 
 - Linux desktop/server with Python 3.
@@ -69,6 +92,6 @@ System-level actions such as LAN sharing or modifying printer queues may require
 
 ## Version
 
-Current version: `0.1.0`
+Current version: `0.1.1`
 
 A product by [Eminent AI Labs](https://www.eminentailabs.com/) - INDIA

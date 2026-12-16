@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=HP1020 Printer
+GenericName=Printer Manager
+Comment=Print and manage jobs on an HP LaserJet 1020 through CUPS
+Exec=hp1020-printer
+Icon=hp1020-printer
+Terminal=false
+Categories=Utility;Printing;
+Keywords=printer;print;cups;hp;laserjet;

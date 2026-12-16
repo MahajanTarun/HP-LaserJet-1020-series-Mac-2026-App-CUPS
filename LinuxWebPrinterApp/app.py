@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import shutil
+import signal
 import socket
 import sys
 import tempfile
@@ -20,20 +22,22 @@ from cups_service import CUPSService
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC_DIR = APP_DIR / "static"
-UPLOAD_DIR = Path(tempfile.gettempdir()) / "hp1020-web-printer"
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.1.1"
 
 
 class AppState:
     def __init__(self) -> None:
         self.cups = CUPSService()
         self.uploads: dict[str, dict[str, str | int | float]] = {}
-        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        # A private (0700) folder per run. A fixed shared path such as
+        # /tmp/hp1020-web-printer belongs to whichever user created it first, so the
+        # app failed for everyone else, and another user could pre-create it.
+        self.upload_dir = Path(tempfile.mkdtemp(prefix="hp1020-web-printer-"))
 
     def add_upload(self, filename: str, data: bytes) -> dict[str, str | int | float]:
         safe_name = Path(filename or "document").name
         upload_id = str(uuid.uuid4())
-        path = UPLOAD_DIR / f"{upload_id}-{safe_name}"
+        path = self.upload_dir / f"{upload_id}-{safe_name}"
         path.write_bytes(data)
         item = {
             "id": upload_id,
@@ -197,11 +201,18 @@ def local_host_name() -> str:
 def main() -> None:
     host = os.environ.get("HP1020_WEB_HOST", "127.0.0.1")
     port = int(os.environ.get("HP1020_WEB_PORT", "8090"))
-    server = ThreadingHTTPServer((host, port), Handler)
-    print(f"HP1020 Linux Web Printer {APP_VERSION}")
-    print(f"Open http://{host}:{port}")
-    print("Set HP1020_WEB_HOST=0.0.0.0 to expose this UI on your LAN.")
-    server.serve_forever()
+    # systemd stops the service with SIGTERM; exit through `finally` to clean up.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    try:
+        server = ThreadingHTTPServer((host, port), Handler)
+        print(f"HP1020 Linux Web Printer {APP_VERSION}")
+        print(f"Open http://{host}:{port}")
+        print("Set HP1020_WEB_HOST=0.0.0.0 to expose this UI on your LAN.")
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        shutil.rmtree(STATE.upload_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":

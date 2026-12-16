@@ -116,6 +116,14 @@ units, guest-network templates, and failure procedures are documented in
 
 ![HP1020 Printer app](HP1020PrinterApp/docs/images/workspace.png)
 
+**Download** from the [latest release](https://github.com/MahajanTarun/HP-LaserJet-1020-series-Mac-2026-App-CUPS/releases/latest):
+
+- **Apple Silicon Macs (M1 and later):** `HP1020-Printer-<version>-AppleSilicon.dmg`
+- **Intel Macs:** `HP1020-Printer-<version>-Intel.dmg`
+- **Ubuntu / Debian:** `hp1020-web-printer_<version>_all.deb`, a web UI for the same printer through CUPS (see [LinuxWebPrinterApp](LinuxWebPrinterApp/README.md))
+
+Or build and install from this repository:
+
 ```bash
 ./install.sh
 ```
@@ -215,7 +223,7 @@ lpstat -p HP_LaserJet_1020
 
 - The `lpadmin: Printer drivers are deprecated` warning from CUPS is harmless — printing works fine
 - Uses the **LaserJet 1022** PPD, which is tested to be compatible with the 1020 hardware
-- The binaries are universal (x86_64 + arm64) — works on both Intel and Apple Silicon Macs
+- HP's filters (`rasterToHPZJS`, `commandToHPZJS`) are Intel (x86_64) binaries. They work on Apple Silicon Macs through Rosetta 2, which macOS offers to install the first time they run
 
 ---
 
